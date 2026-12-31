@@ -6,10 +6,17 @@ target/
 node_modules/
 dist/
 
+/src/main/resources/static/*
+!/src/main/resources/static/.gitkeep
+
 # IDE
 .vscode/
 .idea/
 *.iml
+
+# 本地环境变量
+.env
+.env.*
 
 # ????
 .DS_Store

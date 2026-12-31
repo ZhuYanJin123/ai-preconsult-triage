@@ -16,9 +16,6 @@ spring:
     properties:
       hibernate:
         format_sql: true
-  h2:
-    console:
-      enabled: false
 
 triage:
   # 分诊置信度阈值：得分覆盖率低于该值则提示人工分诊
