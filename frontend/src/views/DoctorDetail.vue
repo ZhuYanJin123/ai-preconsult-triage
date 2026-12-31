@@ -1,9 +1,10 @@
 <template>
   <div v-loading="loading">
+    <h2 class="page-title">问诊详情</h2>
     <el-card class="mb">
-      <h3>原始症状描述</h3>
+      <h3 class="card-title">原始症状描述</h3>
       <p>{{ consult.freeText }}</p>
-      <el-descriptions :column="2" border>
+      <el-descriptions :column="narrow ? 1 : 2" border>
         <el-descriptions-item label="姓名">{{ consult.patientName }}</el-descriptions-item>
         <el-descriptions-item label="手机号">{{ consult.patientPhone }}</el-descriptions-item>
         <el-descriptions-item label="分诊建议">{{ consult.suggestedDepartment }}</el-descriptions-item>
@@ -20,7 +21,7 @@
     </el-card>
 
     <el-card class="mb">
-      <h3>智能预问诊摘要（确认或修正）</h3>
+      <h3 class="card-title">智能预问诊摘要（确认或修正）</h3>
       <el-form label-position="top">
         <el-form-item label="主诉">
           <el-input v-model="form.mainComplaint" />
@@ -42,7 +43,7 @@
     </el-card>
 
     <el-card class="mb">
-      <h3>版本记录</h3>
+      <h3 class="card-title">版本记录</h3>
       <el-table :data="versions" empty-text="暂无版本记录">
         <el-table-column label="版本" width="90">
           <template #default="{ row }">v{{ row.version }}</template>
@@ -60,7 +61,7 @@
     </el-card>
 
     <el-card>
-      <h3>修改记录</h3>
+      <h3 class="card-title">修改记录</h3>
       <el-table :data="logs" empty-text="暂无修正记录">
         <el-table-column label="版本" width="90">
           <template #default="{ row }">v{{ row.version }}</template>
@@ -82,8 +83,10 @@ import { onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import api from '../api'
+import { useIsNarrow } from '../composables/useIsNarrow'
 
 const route = useRoute()
+const narrow = useIsNarrow()
 const loading = ref(false)
 const saving = ref(false)
 const consult = ref({})
@@ -143,4 +146,5 @@ async function confirm() {
 
 onMounted(load)
 </script>
+
 

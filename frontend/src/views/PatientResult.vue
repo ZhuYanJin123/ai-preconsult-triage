@@ -1,7 +1,8 @@
 <template>
   <div v-loading="loading">
+    <h2 class="page-title">问诊结果</h2>
     <el-card class="mb">
-      <h3>分诊建议</h3>
+      <h3 class="card-title">分诊建议</h3>
       <el-descriptions :column="1" border>
         <el-descriptions-item label="建议科室">
           {{ consult.suggestedDepartment }}
@@ -23,7 +24,7 @@
     </el-card>
 
     <el-card class="mb">
-      <h3>智能预问诊摘要</h3>
+      <h3 class="card-title">智能预问诊摘要</h3>
       <el-descriptions :column="1" border>
         <el-descriptions-item label="主诉">{{ consult.mainComplaint }}</el-descriptions-item>
         <el-descriptions-item label="现病史">{{ consult.presentIllness }}</el-descriptions-item>
@@ -34,7 +35,7 @@
     </el-card>
 
     <el-alert
-      type="success"
+      type="info"
       :closable="false"
       title="本结果仅供就医参考，不构成医疗诊断，请以医生诊断为准。"
     />

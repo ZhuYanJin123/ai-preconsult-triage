@@ -4,8 +4,32 @@
       <h2 class="page-title">用户管理</h2>
       <el-button type="primary" @click="openDialog">新建账号</el-button>
     </div>
-    <el-card>
-      <el-table :data="users" v-loading="loading" empty-text="暂无用户">
+    <el-card class="card-pad-sm">
+      <div v-if="narrow" class="mini-list" v-loading="loading">
+        <p v-if="!users.length" class="empty-text">暂无用户</p>
+        <article v-for="row in users" :key="row.id" class="mini-item">
+          <div class="mini-item-head">
+            <span class="mini-item-title">{{ row.displayName }}</span>
+            <el-tag :type="row.role === 'ADMIN' ? 'danger' : row.role === 'DOCTOR' ? 'primary' : 'info'" size="small">
+              {{ roleName(row.role) }}
+            </el-tag>
+          </div>
+          <p class="mini-item-body">{{ row.username }}</p>
+          <div class="mini-meta">
+            <span>#{{ row.id }}</span>
+            <span>{{ row.enabled ? '启用' : '禁用' }}</span>
+            <span>{{ formatTime(row.createdAt) }}</span>
+          </div>
+          <div class="mini-actions">
+            <el-button link :type="row.enabled ? 'warning' : 'success'" @click="toggle(row)">
+              {{ row.enabled ? '禁用' : '启用' }}
+            </el-button>
+            <el-button link type="danger" @click="remove(row)">删除</el-button>
+          </div>
+        </article>
+      </div>
+
+      <el-table v-else :data="users" v-loading="loading" empty-text="暂无用户">
         <el-table-column prop="id" label="编号" width="70" />
         <el-table-column prop="username" label="用户名" width="140" />
         <el-table-column prop="displayName" label="姓名" width="120" />
@@ -24,7 +48,7 @@
         <el-table-column label="创建时间" width="180">
           <template #default="{ row }">{{ formatTime(row.createdAt) }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="150" fixed="right">
+        <el-table-column label="操作" width="150">
           <template #default="{ row }">
             <el-button link :type="row.enabled ? 'warning' : 'success'" @click="toggle(row)">
               {{ row.enabled ? '禁用' : '启用' }}
@@ -66,7 +90,9 @@
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import api from '../api'
+import { useIsNarrow } from '../composables/useIsNarrow'
 
+const narrow = useIsNarrow()
 const loading = ref(false)
 const saving = ref(false)
 const dialogVisible = ref(false)

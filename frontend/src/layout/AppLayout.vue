@@ -1,58 +1,87 @@
 <template>
-  <el-container class="app-shell">
-    <el-header class="app-header">
-      <div class="brand" @click="goHome">安诊云</div>
-      <el-menu mode="horizontal" :default-active="activeMenu" router class="nav-menu" :ellipsis="false">
-          <el-menu-item index="/">首页</el-menu-item>
-        <template v-if="isPatient">
-          <el-menu-item index="/patient/home">我的问诊</el-menu-item>
-          <el-menu-item index="/patient/new">发起预问诊</el-menu-item>
-        </template>
-        <template v-if="isDoctorOrAdmin">
-          <el-menu-item index="/doctor/list">医生工作台</el-menu-item>
-          <el-menu-item index="/admin/knowledge">知识库</el-menu-item>
-        </template>
-        <template v-if="isAdmin">
-          <el-menu-item index="/admin/dashboard">数据看板</el-menu-item>
-          <el-menu-item index="/admin/rules">分诊规则</el-menu-item>
-          <el-menu-item index="/admin/users">用户管理</el-menu-item>
-        </template>
-      </el-menu>
-        <div class="user-area" v-if="auth.user">
-        <span class="username">{{ auth.user?.displayName || auth.user?.username }}</span>
-        <el-button link type="primary" @click="logout">退出</el-button>
+  <div class="shell">
+    <div
+      v-if="drawerOpen"
+      class="sidebar-overlay open"
+      @click="drawerOpen = false"
+    ></div>
+
+    <aside class="sidebar" :class="{ open: drawerOpen }">
+      <div class="sidebar-head">
+        <div class="brand">
+          <BrandMark />
+          <span>安诊云</span>
+        </div>
       </div>
-    </el-header>
-    <el-main class="app-main">
-      <router-view />
-    </el-main>
-    <el-footer class="app-footer">
-      本平台提供就医参考，不构成医疗诊断。© 2026 安诊云
-    </el-footer>
-  </el-container>
+
+      <nav class="side-nav">
+        <a
+          v-for="item in items"
+          :key="item.index"
+          class="nav-item"
+          :class="{ active: item.index === activeIndex }"
+          :href="`#${item.index}`"
+          @click="drawerOpen = false"
+        >
+          <el-icon class="nav-icon"><component :is="item.icon" /></el-icon>
+          <span>{{ item.label }}</span>
+        </a>
+      </nav>
+
+      <div class="side-user">
+        <span class="avatar">{{ initials }}</span>
+        <div class="user-meta">
+          <div class="user-name">{{ displayName }}</div>
+          <div class="user-role">{{ roleLabel }}</div>
+        </div>
+        <button class="logout-btn" type="button" @click="logout">退出</button>
+      </div>
+    </aside>
+
+    <div class="main">
+      <div class="topbar">
+        <button class="icon-btn" type="button" aria-label="打开导航" @click="drawerOpen = true">
+          <el-icon class="nav-icon"><Menu /></el-icon>
+        </button>
+      </div>
+
+      <div class="main-scroll">
+        <div class="page-wrap">
+          <router-view />
+        </div>
+      </div>
+    </div>
+  </div>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { Menu } from '@element-plus/icons-vue'
+import BrandMark from './BrandMark.vue'
+import { navForRole, resolveActiveIndex, roleLabels } from './navConfig'
 import { auth, clearAuth } from '../store/auth'
 
 const route = useRoute()
 const router = useRouter()
+const drawerOpen = ref(false)
 
 const role = computed(() => auth.user?.role)
-const isPatient = computed(() => role.value === 'PATIENT')
-const isDoctorOrAdmin = computed(() => role.value === 'DOCTOR' || role.value === 'ADMIN')
-const isAdmin = computed(() => role.value === 'ADMIN')
-const activeMenu = computed(() => route.path)
+const items = computed(() => navForRole(role.value))
+const activeIndex = computed(() => resolveActiveIndex(route.path, items.value))
+const displayName = computed(() => auth.user?.displayName || auth.user?.username || '')
+const roleLabel = computed(() => roleLabels[role.value] || '')
+const initials = computed(() => {
+  const name = displayName.value
+  return name ? name.trim().slice(0, 1) : '?'
+})
 
-function goHome() {
-  router.push('/')
-}
+watch(() => route.fullPath, () => {
+  drawerOpen.value = false
+})
 
 function logout() {
   clearAuth()
   router.push('/login')
 }
 </script>
-
