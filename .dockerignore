@@ -1,0 +1,21 @@
+# 版本控制与文档（不参与镜像构建）
+.git
+.gitignore
+.idea
+.vscode
+*.md
+
+# 本地构建产物（全部在镜像内重新生成）
+target
+frontend/node_modules
+frontend/dist
+node_modules
+src/main/resources/static
+
+# 容器编排文件（运行期才用，不需要拷进镜像）
+Dockerfile
+.dockerignore
+docker-compose.yml
+docker-compose.dev.yml
+.env
+.env.*

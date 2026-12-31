@@ -9,13 +9,45 @@ services:
       MYSQL_USER: triage
       MYSQL_PASSWORD: triage123
       TZ: Asia/Shanghai
-    ports:
-      - "3307:3306"
     command:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_unicode_ci
     volumes:
       - ai-preconsult-mysql-data:/var/lib/mysql
+    # 不映射端口到宿主机，只在 compose 内部网络中提供 3306
+    expose:
+      - "3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  app:
+    image: ai-preconsult-app:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai-preconsult-app
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      TZ: Asia/Shanghai
+      # 容器内用服务名连 MySQL，端口是容器端口 3306（不是旧配置的 3307）
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: triage
+      DB_USERNAME: triage
+      DB_PASSWORD: triage123
+      JWT_SECRET: ${JWT_SECRET:-change-this-secret-to-a-long-random-string-for-course-demo-only}
+      # 可选大模型密钥，从 .env 透传进容器；未配则为空
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    ports:
+      # 唯一对外暴露的端口
+      - "8080:8080"
 
 volumes:
   ai-preconsult-mysql-data:

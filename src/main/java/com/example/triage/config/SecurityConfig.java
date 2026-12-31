@@ -59,7 +59,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/index.html", "/assets/**", "/css/**", "/js/**",
-                                "/app.js", "/theme.css", "/vendor/**", "/favicon.ico", "/error", "/h2-console/**",
+                                "/app.js", "/theme.css", "/vendor/**", "/favicon.ico", "/error",
                                 "/api/auth/login", "/api/auth/register").permitAll()
                         .requestMatchers("/api/admin/**", "/api/rules/**", "/api/users/**").hasRole("ADMIN")
                         .requestMatchers("/api/doctor/**", "/api/knowledge/**").hasAnyRole("ADMIN", "DOCTOR")

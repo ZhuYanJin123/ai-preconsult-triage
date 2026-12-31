@@ -1,14 +1,12 @@
 # 安诊云 · 智能预问诊平台
 
-对应实训题目五：AI 智能问诊系统（预问诊与分诊建议）。系统只做预问诊和分诊建议，不做诊断结论，所有建议均标注“需医生确认”。
+对应实训题目五：AI 智能问诊系统。
 
 ## 技术栈
 
+- 前端：Vue 3
 - 后端：Java 17、Spring Boot 3.2、Spring Data JPA、Spring Security + JWT
-- 数据库：MySQL 8（默认，Docker 一键启动），可选 H2 内存库用于快速演示
-- 前端：Vue 3 + Element Plus + Vue Router + axios
-  - 可直接运行的零构建版本在 `src/main/resources/static`
-  - Vite 源码在 `frontend/`，便于本地继续开发
+- 数据库：MySQL 8
 - 规则引擎：关键词 + 权重 + 置信度阈值，纯 Java 实现
 - 轻量 RAG：字符二元组相似检索，不依赖向量数据库
 - 大模型：可选 OpenAI 兼容接口，失败自动回退规则提取
@@ -23,51 +21,56 @@
 - 知识库：医生确认后自动沉淀，供后续大模型整理时检索增强
 - 权限与脱敏：JWT 认证，患者 / 医生 / 管理员三类角色隔离，列表页姓名手机号脱敏
 
-## 快速运行
+## 部署与运行
 
-### 1. 启动 MySQL（Docker）
+使用 Docker 单端口部署：见 [DEPLOY.md](DEPLOY.md)。
 
-先启动 Docker Desktop，然后在项目根目录执行：
+## 本地开发
+
+### 数据库
+
+需要预先拉取 mysql 镜像，见 [拉取基础镜像](DEPLOY.md#二拉取基础镜像) 。
+
+使用 docker 启动数据库：
 
 ```bash
-docker compose up -d
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d mysql
+docker compose ps
 ```
 
-会创建数据库 `triage`，用户 `triage`，密码 `triage123`，宿主机端口 `3307`（容器内仍为 `3306`）。
+暂停，保留数据：
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml stop mysql
+```
 
-### 2. 启动后端
+暂停后恢复：
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml start mysql
+docker compose ps
+```
+
+删除数据库所有数据：
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml down -v
+```
+
+### 后端
+
+这里仅提供 api 接口，页面由 vite 提供。
 
 ```bash
 mvn spring-boot:run
 ```
 
-默认连接 MySQL。连接信息可用环境变量覆盖：`DB_HOST`、`DB_PORT`、`DB_NAME`、`DB_USERNAME`、`DB_PASSWORD`。
-
-如果暂时没有 MySQL，可用 H2 内存库快速演示：
-
-```bash
-mvn spring-boot:run -Dspring-boot.run.profiles=h2
-```
-
-### 3. 打开页面
-
-浏览器访问 http://localhost:8080
-
-首次启动会自动创建管理员账号 `admin`，初始密码 `Admin@123456`（在 `application.yml` 的 `app.security.initial-admin-password` 中配置）。患者可在页面注册。
-
-## 前端开发（可选）
-
-`frontend/` 是 Vite + Vue 3 源码。在你自己电脑的正常终端里：
+### 前端
 
 ```bash
 cd frontend
-npm install
+# npm ci      # 安装依赖
 npm run dev
 ```
 
-开发服务器运行在 5173，并把 `/api` 代理到 8080。注意：Codex 的 Windows 沙箱会拦截 Vite/esbuild 的原生构建，所以构建请在普通终端进行。
-
-## 大模型配置（可选）
+## 大模型、环境变量配置
 
 在 `application.yml` 中配置：
 
@@ -76,9 +79,18 @@ triage:
   llm:
     enabled: true
     base-url: https://api.deepseek.com/v1
-    api-key: ${OPENAI_API_KEY}
+    api-key: ...
     model: deepseek-chat
-    timeout-seconds: 30
+    timeout-seconds: ...
+```
+
+其中，模型密钥可以在环境变量中配置：
+```bash
+SECRET=$(openssl rand -hex 32)
+cat > .env <<EOF
+JWT_SECRET=$SECRET
+OPENAI_API_KEY=sk-your-api-key
+EOF
 ```
 
 大模型只负责把自由文本整理成结构化字段，分诊仍走规则引擎；不配置或调用失败时自动回退规则提取。
