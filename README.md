@@ -25,6 +25,11 @@
 
 使用 Docker 单端口部署：见 [DEPLOY.md](docs/DEPLOY.md)。
 
+或直接使用脚本一键部署：
+```bash
+bash scripts/deploy-init.sh 
+```
+
 ## 本地开发
 
 ### 数据库
