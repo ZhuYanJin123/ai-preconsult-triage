@@ -23,13 +23,13 @@
 
 ## 部署与运行
 
-使用 Docker 单端口部署：见 [DEPLOY.md](DEPLOY.md)。
+使用 Docker 单端口部署：见 [DEPLOY.md](docs/DEPLOY.md)。
 
 ## 本地开发
 
 ### 数据库
 
-需要预先拉取 mysql 镜像，见 [拉取基础镜像](DEPLOY.md#二拉取基础镜像) 。
+需要预先拉取 mysql 镜像，见 [拉取基础镜像](docs/DEPLOY.md#二拉取基础镜像) 。
 
 使用 docker 启动数据库：
 

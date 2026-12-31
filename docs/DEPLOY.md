@@ -103,7 +103,7 @@ docker system df    # 确认已归零
 
 ## 五、换密钥 / 接大模型
 
-需要自己配环境变量，具体见 README.md。
+需要自己配环境变量，具体见 [README.md](../README.md)。
 
 使用大模型后，若将 `application.yml` 中的 `triage.llm.enabled` 改为 `true`，则需要：
 ```bash
